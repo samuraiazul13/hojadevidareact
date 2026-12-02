@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { iniciarSesion } from "../servicios/api";
+import { iniciarSesion } from "../services/api";
 
 function NavigatorLogin({ onlogin }) {
     // Estado del formulario
     const [correo, setCorreo] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
 
     // Estado para controlar los procesos
-    const [error, setError] = useState("");
     const [cargando, setCargando] = useState(false);
 
     const manejarLogin = async (e) => {
@@ -31,35 +31,35 @@ function NavigatorLogin({ onlogin }) {
 
     return (
         <div className="login-container">
+            <div className="login-card">
             <h2>Inicio de sesión</h2>
-
-            {error && <p className="error-message">{error}</p>}
 
             <form onSubmit={manejarLogin}>
                 <div className="form-group">
-                    <label>Correo electrónico</label>
-                    <input
+                <label>Correo electrónico</label>
+                <input
                         type="email"
+                        placeholder="correo@gmail.com"
                         value={correo}
                         onChange={(e) => setCorreo(e.target.value)}
-                        required
-                    />
+                        required/>
                 </div>
 
                 <div className="form-group">
-                    <label>Contraseña</label>
-                    <input
+                <label>Contraseña</label>
+                <input
                         type="password"
+                        placeholder="••••••••"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
                     />
                 </div>
 
-                <button type="submit" disabled={cargando}>
-                    {cargando ? "Validando..." : "Ingresar"}
+                <button type="submit" className="login-boton">Ingresar
                 </button>
             </form>
+            </div>
         </div>
     );
 }

@@ -159,7 +159,7 @@ function App() {
       ) : usuario.rol === "aprendiz" ? (
         <>
           <Header />
-          <h3>Bienvenido, {usuario.nombre}</h3>
+          <h3>Bienvenid@, {usuario.nombre}</h3>
           <button onClick={salir}>Cerrar sesión</button>
 
           {paso === 1 && (
