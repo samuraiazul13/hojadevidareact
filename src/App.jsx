@@ -133,7 +133,7 @@ function App() {
             <RegistrarUsuario
               onCambiarALogin={() => setMostrarRegistro(false)}
               onRegistroExitoso={(userData) => {
-                if (userData) {
+                if (userData?.rol === "aprendiz") {
                   setusuario(userData);
                 } else {
                   setMostrarRegistro(false);

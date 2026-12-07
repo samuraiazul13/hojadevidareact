@@ -44,7 +44,7 @@ export const apiRequest = async (endpoint, opciones = {}) => {
 
 // Registro de usuario
 export const registroUsuario = (datos) => {
-  return apiRequest("/api/registro-usuario", {
+  return apiRequest("/api/registro_usuario", {
     method: "POST",
     body: JSON.stringify(datos),
   });

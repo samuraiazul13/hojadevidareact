@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { registroUsuario } from "../services/api";
 
-function NavigatorRegistro({ onRegistroExitoso, onCambiarALogin }) {
-  // Estados del formulario
+function RegistrarUsuario({ onRegistroExitoso, onCambiarALogin }) {
   const [nombre, setNombre] = useState("");
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
   const [confirmarPassword, setConfirmarPassword] = useState("");
 
-  // Estados para controlar los procesos
   const [error, setError] = useState("");
   const [exito, setExito] = useState("");
   const [cargando, setCargando] = useState(false);
@@ -18,8 +16,11 @@ function NavigatorRegistro({ onRegistroExitoso, onCambiarALogin }) {
     setError("");
     setExito("");
 
-    if (password !== confirmarPassword) {
-      setError("Las contraseñas no coinciden");
+    const nombreLimpio = nombre.trim();
+    const correoNormalizado = correo.trim().toLowerCase();
+
+    if (!nombreLimpio || !correoNormalizado || !password) {
+      setError("Completa todos los campos obligatorios");
       return;
     }
 
@@ -28,26 +29,31 @@ function NavigatorRegistro({ onRegistroExitoso, onCambiarALogin }) {
       return;
     }
 
+    if (password !== confirmarPassword) {
+      setError("Las contraseñas no coinciden");
+      return;
+    }
+
     setCargando(true);
 
     try {
       const respuesta = await registroUsuario({
-        nombre: nombre.trim(),
-        correo: correo.trim().toLowerCase(),
-        password: password,
+        nombre: nombreLimpio,
+        correo: correoNormalizado,
+        password,
       });
 
-      setExito(respuesta.mensaje || "Usuario registrado correctamente");
+      setExito(respuesta?.mensaje || "Usuario registrado correctamente");
       setNombre("");
       setCorreo("");
       setPassword("");
       setConfirmarPassword("");
 
       if (onRegistroExitoso) {
-        onRegistroExitoso(respuesta.usuario);
+        onRegistroExitoso(respuesta?.usuario || null);
       }
     } catch (err) {
-      setError(err.message || "Error al registrar el usuario");
+      setError(err?.message || "Error al registrar el usuario");
     } finally {
       setCargando(false);
     }
@@ -125,4 +131,4 @@ function NavigatorRegistro({ onRegistroExitoso, onCambiarALogin }) {
   );
 }
 
-export default NavigatorRegistro;
+export default RegistrarUsuario;
