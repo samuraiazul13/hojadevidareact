@@ -72,6 +72,20 @@ body {
   margin-bottom: 1.15rem;
 }
 
+.registro-boton {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.8rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #4f46e5;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
 /* Grupo de etiqueta + campo */
 .campo-grupo,
 .form-group {

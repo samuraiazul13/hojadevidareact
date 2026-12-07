@@ -7,7 +7,8 @@ import FormularioAcademico from "./components/FormularioAcademico.jsx";
 import FormularioExperiencia from "./components/FormularioExperiencia.jsx";
 import VistaPrevia from "./components/VistaPrevia.jsx";
 import Login from "./components/login.jsx";
-import { cerrarSesion } from "./services/api.js";
+import RegistrarUsuario from "./components/RegistrarUsuario.jsx";
+import { apiRequest, cerrarSesion } from "./services/api.js";
 import "./App.css";
 
 function App() {
@@ -17,11 +18,13 @@ function App() {
     return guardado ? JSON.parse(guardado) : null;
   });
 
+  const [mostrarRegistro, setMostrarRegistro] = useState(false);
   const [paso, setPaso] = useState(1);
 
   const salir = () => {
     cerrarSesion();
     setusuario(null);
+    setMostrarRegistro(false);
     setPaso(1);
   };
 
@@ -41,16 +44,13 @@ function App() {
     anio: "",
     cursos: [],
 
-    experiencias: []
+    experiencias: [],
   });
 
   const guardarhojadevida = async () => {
     try {
-      const respuestaHV = await fetch("http://127.0.0.1:5000/api/registrohv", {
+      const datosHV = await apiRequest("/api/registrohv", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
         body: JSON.stringify({
           nombre: persona.nombre,
           edad: persona.edad,
@@ -59,87 +59,60 @@ function App() {
           fotografia: persona.foto ? persona.foto.name : null,
           programa: persona.programa,
           ficha: persona.ficha,
-          jornada: persona.jornada
-        })
+          jornada: persona.jornada,
+        }),
       });
 
-      const datosHV = await respuestaHV.json();
-
-      if (!respuestaHV.ok || !datosHV.id) {
+      if (!datosHV.id) {
         alert(datosHV.mensaje || "Error al registrar la hoja de vida");
         return;
       }
 
       const idHV = datosHV.id;
 
-      const respuestaEstudio = await fetch(
-        `http://127.0.0.1:5000/api/estudios/${idHV}/estudios`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            nivel: persona.nivel,
-            institucion: persona.institucion,
-            titulo: persona.titulo,
-            anio_graduacion: persona.anio
-          })
-        }
-      );
-
-      if (!respuestaEstudio.ok) {
-        alert("Error al guardar los estudios");
-        return;
-      }
+      await apiRequest(`/api/estudios/${idHV}/estudios`, {
+        method: "POST",
+        body: JSON.stringify({
+          nivel: persona.nivel,
+          institucion: persona.institucion,
+          titulo: persona.titulo,
+          anio_graduacion: persona.anio,
+        }),
+      });
 
       for (const curso of persona.cursos) {
-        await fetch(`http://127.0.0.1:5000/api/CURSOS/${idHV}`, {
+        await apiRequest(`/api/CURSOS/${idHV}`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
           body: JSON.stringify({
-            nombre: curso
-          })
+            nombre: curso,
+          }),
         });
       }
 
       for (const experiencia of persona.experiencias) {
-        const respuestaExperiencia = await fetch(
-          `http://127.0.0.1:5000/api/EXPERIENCIAS/${idHV}/EXPERIENCIAS`,
+        const datosExperiencia = await apiRequest(
+          `/api/EXPERIENCIAS/${idHV}/EXPERIENCIAS`,
           {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
             body: JSON.stringify({
               empresa: experiencia.empresa,
               cargo: experiencia.cargo,
               tiempo: experiencia.tiempo,
               funciones: Array.isArray(experiencia.funciones)
                 ? experiencia.funciones.join(", ")
-                : experiencia.funciones
-            })
+                : experiencia.funciones,
+            }),
           }
         );
 
-        const datosExperiencia = await respuestaExperiencia.json();
-
         if (datosExperiencia.id_exp && Array.isArray(experiencia.habilidades)) {
           for (const habilidad of experiencia.habilidades) {
-            await fetch(
-              `http://127.0.0.1:5000/api/HABILIDADES/${datosExperiencia.id_exp}`,
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                  nombre: habilidad
-                })
-              }
-            );
+            await apiRequest(`/api/HABILIDADES/${datosExperiencia.id_exp}`, {
+              method: "POST",
+              body: JSON.stringify({
+                nombre: habilidad,
+              }),
+            });
           }
         }
       }
@@ -148,19 +121,39 @@ function App() {
       console.log("ID de la hoja de vida:", idHV);
     } catch (error) {
       console.log(error);
-      alert("No se pudo conectar con la API");
+      alert(error.message || "No se pudo conectar con la API");
     }
   };
 
   return (
     <div className="contenedor">
       {!usuario ? (
-        <Login onlogin={setusuario} />
+        <div className="acceso-contenedor">
+          {mostrarRegistro ? (
+            <RegistrarUsuario
+              onCambiarALogin={() => setMostrarRegistro(false)}
+              onRegistroExitoso={(userData) => {
+                if (userData) {
+                  setusuario(userData);
+                } else {
+                  setMostrarRegistro(false);
+                }
+              }}
+            />
+          ) : (
+            <Login
+              onlogin={setusuario}
+              onCambiarARegistro={() => setMostrarRegistro(true)}
+            />
+          )}
+        </div>
       ) : usuario.rol === "aprendiz" ? (
         <>
           <Header />
           <h3>Bienvenid@, {usuario.nombre}</h3>
-          <button onClick={salir}>Cerrar sesión</button>
+          <button type="button" onClick={salir}>
+            Cerrar sesión
+          </button>
 
           {paso === 1 && (
             <FormularioDatos
@@ -201,7 +194,9 @@ function App() {
       ) : (
         <div>
           <h3>Rol no autorizado o panel diferente</h3>
-          <button onClick={salir}>Cerrar sesión</button>
+          <button type="button" onClick={salir}>
+            Cerrar sesión
+          </button>
         </div>
       )}
     </div>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { iniciarSesion } from "../services/api";
 
-function NavigatorLogin({ onlogin }) {
+function NavigatorLogin({ onlogin, onCambiarARegistro }) {
     // Estado del formulario
     const [correo, setCorreo] = useState("");
     const [password, setPassword] = useState("");
@@ -58,6 +58,12 @@ function NavigatorLogin({ onlogin }) {
 
                 <button type="submit" className="login-boton">Ingresar
                 </button>
+
+                {onCambiarARegistro && (
+                    <button type="button" className="registro-boton" onClick={onCambiarARegistro}>
+                        Registrarse
+                    </button>
+                )}
             </form>
             </div>
         </div>

@@ -28,7 +28,13 @@ export const apiRequest = async (endpoint, opciones = {}) => {
   });
 
   // Verificar los errores en la conexión o respuesta
-  const datos = await respuesta.json();
+  let datos = {};
+  try {
+    datos = await respuesta.json();
+  } catch {
+    datos = {};
+  }
+
   if (!respuesta.ok) {
     throw new Error(datos.mensaje || "Error en la petición");
   }
